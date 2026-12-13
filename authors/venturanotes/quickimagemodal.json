@@ -1,0 +1,36 @@
+{
+  "id": "quickimagemodal",
+  "name": "QuickImageModal",
+  "author": "venturanotes",
+  "authorId": 22686373,
+  "version": "1.0.0",
+  "appVersion": "0.1.0-alpha.73",
+  "description": "Search all computer images with full-res preview, Enter to reveal, and Cmd/Ctrl+Enter to permanently delete.",
+  "repo": "venturanotes/mirage-personal-extensions",
+  "releaseTag": "quickimagemodal@v1.0.0",
+  "searchKeywords": [
+    "images",
+    "preview",
+    "modal",
+    "search",
+    "finder"
+  ],
+  "capabilities": [
+    "Uses System Terminal"
+  ],
+  "files": [
+    "manifest.json",
+    "main.js",
+    "helpers/modalHtml.js",
+    "styles.css"
+  ],
+  "hash": "93e3eb134d65bfc4493c56b06bfe337dcd5ee8e88ec45113b7e0ae32dd950f0a",
+  "normalizedHash": "4a3ae0e855199f8989e6b7b0f51920e9191ce6e6704d2423d327b3754879a1ea",
+  "fileHashes": {
+    "manifest.json": "af1efdef828814691662ac04c8f557945940dd1fcc440c17acbab3e4beafb6b0",
+    "main.js": "93e3eb134d65bfc4493c56b06bfe337dcd5ee8e88ec45113b7e0ae32dd950f0a",
+    "helpers/modalHtml.js": "38b375b1b3d97443250af5ce45056ee7cd511d505fec69b6d51d76192b068732",
+    "styles.css": "f69ec892033c1ebe058a5785bc47a1451c2ebba4048553bc0d64ee15cddd2044"
+  },
+  "updatedAt": 1797204479365
+}
