@@ -1,5 +1,5 @@
 name: Extension Gatekeeper & SQLite Catalog Builder
-run-name: ${{ github.event_name == 'pull_request_target' && format('Gatekeeper PR #{0}', github.event.pull_request.number) || 'Extension Gatekeeper & SQLite Catalog Builder' }}
+run-name: "${{ github.event_name == 'pull_request_target' && format('Gatekeeper PR #{0}', github.event.pull_request.number) || 'Extension Gatekeeper & SQLite Catalog Builder' }}"
 
 on:
   pull_request_target:
