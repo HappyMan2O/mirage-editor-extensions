@@ -554,11 +554,11 @@ jobs:
 
               for (const f of filesData) {
                 const file = (f.filename || "").trim();
-                if (f.status === "removed" || f.status === "renamed") {
-                  throw new PermanentRejectionError(`SECURITY VIOLATION: Removing or renaming files via auto-merge is not permitted (${file}).`);
+                if (f.status === "renamed") {
+                  throw new PermanentRejectionError(`SECURITY VIOLATION: Renaming files via auto-merge is not permitted (${file}).`);
                 }
                 if (!file.startsWith("authors/") || !file.endsWith(".json")) {
-                  throw new PermanentRejectionError(`SECURITY VIOLATION: Pull requests can only add or modify files in authors/<author>/*.json. Forbidden file: ${file}`);
+                  throw new PermanentRejectionError(`SECURITY VIOLATION: Pull requests can only add, modify, or remove files in authors/<author>/*.json. Forbidden file: ${file}`);
                 }
                 const parts = file.split("/");
                 if (parts.length !== 3) {
@@ -603,6 +603,47 @@ jobs:
               for (const f of filesData) {
                 const file = f.filename;
                 console.log(`\nInspecting ${file}...`);
+
+                if (f.status === "removed") {
+                  const expectedId = path.basename(file, ".json");
+                  const baseEntryRes = await fetch(
+                    `https://api.github.com/repos/${repoFullName}/contents/${file.split("/").map(encodeURIComponent).join("/")}?ref=main`,
+                    { headers: { ...repoHeaders, "Accept": "application/vnd.github.raw+json" } }
+                  );
+                  if (baseEntryRes.status === 404) {
+                    throw new PermanentRejectionError(`VALIDATION ERROR in ${file}: Extension does not exist on main.`);
+                  }
+                  if (!baseEntryRes.ok) {
+                    throw new Error(`Transient error reading existing entry ${file} on main (HTTP ${baseEntryRes.status}).`);
+                  }
+                  let existingEntry;
+                  try {
+                    existingEntry = JSON.parse(await baseEntryRes.text());
+                  } catch (e) {
+                    throw new PermanentRejectionError(`Invalid existing JSON in ${file}: ${e.message}`);
+                  }
+                  if (String(existingEntry.author || "").trim().toLowerCase() !== prAuthor) {
+                    throw new PermanentRejectionError(`SECURITY VIOLATION in ${file}: Only @${existingEntry.author} can unpublish this extension.`);
+                  }
+                  if (prAuthorId > 0) {
+                    if (existingEntry.authorId && Number(existingEntry.authorId) !== prAuthorId) {
+                      throw new PermanentRejectionError(`SECURITY VIOLATION in ${file}: Your immutable GitHub user ID (${prAuthorId}) does not match the extension owner (${existingEntry.authorId}).`);
+                    }
+                    if (catalogHandle?.checkAuthorOwnerStmt) {
+                      const owners = catalogHandle.checkAuthorOwnerStmt.all(prAuthor);
+                      if (owners.some((o) => Number(o.author_id) !== prAuthorId)) {
+                        throw new PermanentRejectionError(`SECURITY VIOLATION: Namespace "authors/${prAuthor}/" is bound to a different immutable GitHub account ID.`);
+                      }
+                    }
+                    for (const r of recentUpserts.values()) {
+                      if (r.author === prAuthor && r.authorId && r.authorId !== prAuthorId) {
+                        throw new PermanentRejectionError(`SECURITY VIOLATION: Namespace "authors/${prAuthor}/" is bound to a different immutable GitHub account ID.`);
+                      }
+                    }
+                  }
+                  console.log(`✔ Unpublish ownership verified for @${prAuthor}/${expectedId}`);
+                  continue;
+                }
 
                 let rawText = "";
                 if (f.raw_url) {
